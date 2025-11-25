@@ -31,16 +31,28 @@ export const SocketProvider = ({ children }: ProviderProps) => {
 
   useEffect(() => {
     if (!user?._id) return;
-    const newSocket = io(`${process.env.NEXT_PUBLIC_USER_WS_URL}`, {
+    const newSocket = io(`${process.env.NEXT_PUBLIC_SOCKET_URL}`, {
       query: {
         userId: user._id,
       },
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 5000,
+      reconnectionAttempts: 5,
     });
 
     setSocket(newSocket);
 
     newSocket.on("getOnlineUser", (users: string[]) => {
       setOnlineUsers(users);
+    });
+
+    newSocket.on("connect", () => {
+      console.log("Socket connected:", newSocket.id);
+    });
+
+    newSocket.on("disconnect", () => {
+      console.log("Socket disconnected");
     });
 
     return () => {
